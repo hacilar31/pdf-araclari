@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Tarayıcı</title>
+<style>
+  :root { --ana:#1f6f5c; --acik:#e8f3ef; --kenar:#d5e2dd; --yazi:#1d2b27; --soluk:#5f726c; --hata:#b23b3b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:#f6f8f7; color:var(--yazi); }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:1.5rem; margin:8px 0 4px; }
+  p.alt { color:var(--soluk); margin:0 0 18px; }
+  .kart { background:#fff; border:1px solid var(--kenar); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .kart h2 { font-size:1.05rem; margin:0 0 12px; display:flex; justify-content:space-between; align-items:center; }
+  label { display:block; font-weight:600; margin:10px 0 6px; }
+  input[type=password], input[type=text], select { width:100%; padding:11px; border:1px solid var(--kenar); border-radius:10px; font-size:1rem; background:#fff; }
+  .birak { border:2px dashed var(--ana); background:var(--acik); border-radius:12px; padding:26px 12px; text-align:center; cursor:pointer; }
+  .birak input { display:none; }
+  button { background:var(--ana); color:#fff; border:0; border-radius:10px; padding:13px 18px; font-size:1rem; font-weight:600; width:100%; margin-top:12px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.ikincil { background:#fff; color:var(--ana); border:1px solid var(--ana); }
+  button.kucuk { width:auto; margin:0; padding:7px 12px; font-size:.88rem; }
+  button.sil { background:#fff; color:var(--soluk); border:1px solid var(--kenar); }
+  .satir { display:flex; gap:8px; align-items:center; margin-top:10px; }
+  .satir input { width:auto; }
+  ul.liste { list-style:none; padding:0; margin:6px 0 0; }
+  ul.liste li { padding:11px 0; border-bottom:1px solid #eef2f0; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  ul.liste li:last-child { border-bottom:0; }
+  .ad { font-size:.95rem; word-break:break-word; flex:1; }
+  .ad small { display:block; color:var(--soluk); font-size:.8rem; margin-top:2px; }
+  .butonlar { display:flex; gap:6px; flex-shrink:0; }
+  .rozet { font-size:.82rem; padding:4px 10px; border-radius:20px; white-space:nowrap; }
+  .rozet.sirada { background:#eef1f0; color:var(--soluk); }
+  .rozet.taraniyor { background:#fff3d6; color:#8a6100; }
+  .rozet.hata { background:#f8e0e0; color:var(--hata); }
+  .bos { color:var(--soluk); font-size:.95rem; }
+  .not { font-size:.85rem; color:var(--soluk); margin-top:8px; line-height:1.45; }
+  .mesaj { margin-top:10px; font-size:.95rem; } .mesaj.hata { color:var(--hata); }
+  details summary { cursor:pointer; font-weight:600; }
+  .donen { display:inline-block; width:12px; height:12px; border:2px solid #c9a227; border-top-color:transparent; border-radius:50%; animation:don 1s linear infinite; vertical-align:-1px; margin-right:4px; }
+  @keyframes don { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>📄 PDF Tarayıcı</h1>
+  <p class="alt">PDF ya da resim yükle, arka planda Word'e çevrilsin. Sayfayı kapatabilirsin; bitenler aşağıda “Biten işler”de seni bekler.</p>
+
+  <section class="kart">
+    <details id="ayarDetay">
+      <summary>⚙️ Ayarlar (bir kere girilir)</summary>
+      <label for="repo">Tarama reposu</label>
+      <input type="text" id="repo" placeholder="kullanici/pdf-tarayici" autocomplete="off" autocapitalize="off">
+      <label for="token">Erişim anahtarı (token)</label>
+      <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+      <p class="not">İkisi de yalnızca bu cihazın tarayıcısında saklanır.</p>
+      <button class="ikincil" id="kaydet">Kaydet ve bağlantıyı dene</button>
+      <div class="mesaj" id="ayarMesaj"></div>
+    </details>
+  </section>
+
+  <section class="kart">
+    <h2>Yeni tarama</h2>
+    <div class="birak" id="birak">
+      <input type="file" id="dosya" multiple accept="application/pdf,image/*">
+      <div>📥 Dosya seçmek için dokun<br><small>PDF, JPG, PNG… birden fazla seçebilirsin</small></div>
+    </div>
+    <ul class="liste" id="secilenler"></ul>
+    <label for="dil">Metnin dili</label>
+    <select id="dil">
+      <option value="">Karışık (Arapça + Türkçe + İngilizce)</option>
+      <option value="--ara">Sadece Arapça (kitap sayfaları için en iyisi)</option>
+      <option value="--tur">Sadece Türkçe</option>
+      <option value="--ara--tur">Arapça + Türkçe</option>
+      <option value="--eng">Sadece İngilizce</option>
+    </select>
+    <div class="satir">
+      <input type="checkbox" id="zorla">
+      <label for="zorla" style="margin:0;font-weight:400">Her sayfayı resim gibi tara (metni bozuk çıkan PDF'ler için)</label>
+    </div>
+    <button id="yukle" disabled>Taramaya gönder</button>
+    <div class="mesaj" id="yukleMesaj"></div>
+  </section>
+
+  <section class="kart">
+    <h2>Devam eden işler <span id="devamSayi"></span></h2>
+    <ul class="liste" id="devam"><li class="bos">—</li></ul>
+  </section>
+
+  <section class="kart">
+    <h2>Biten işler <button class="kucuk ikincil" id="yenile">↻ Yenile</button></h2>
+    <ul class="liste" id="biten"><li class="bos">—</li></ul>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const oku = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const kacis = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+// Varsayılan repo: sayfa kullanici.github.io/repo adresindeyse o repo
+const varsayilanRepo = location.hostname.endsWith("github.io")
+  ? `${location.hostname.split(".")[0]}/${location.pathname.split("/")[1] || ""}` : "";
+const repoAdi = () => oku("tarama_repo") || varsayilanRepo;
+const API = () => `https://api.github.com/repos/${repoAdi()}`;
+
+let secilen = [], anaDal = null, zamanlayici = null;
+
+async function gh(yol, secenek = {}, ham = false) {
+  const token = oku("gh_token");
+  const r = await fetch(API() + yol, {
+    ...secenek,
+    headers: { "Accept": ham ? "application/vnd.github.raw" : "application/vnd.github+json",
+               ...(token ? { "Authorization": "Bearer " + token } : {}) },
+  });
+  if (!r.ok) {
+    let m = r.status === 404 ? "Bulunamadı (repo adı ya da anahtar izni yanlış olabilir)" : String(r.status);
+    try { const j = await r.json(); if (r.status !== 404) m += " – " + j.message; } catch {}
+    throw new Error(m);
+  }
+  if (ham) return r.blob();
+  return r.status === 204 ? null : r.json();
+}
+
+// ---------------- Ayarlar ----------------
+$("repo").value = repoAdi();
+$("token").value = oku("gh_token");
+if (!oku("gh_token") || !repoAdi()) $("ayarDetay").open = true;
+
+$("kaydet").onclick = async () => {
+  yaz("tarama_repo", $("repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, ""));
+  yaz("gh_token", $("token").value.trim());
+  const m = $("ayarMesaj"); m.className = "mesaj"; m.textContent = "Kontrol ediliyor…";
+  try {
+    const repo = await gh("");
+    anaDal = repo.default_branch;
+    if (!repo.permissions?.push) throw new Error("Anahtarın bu repoya yazma izni yok");
+    m.textContent = "✅ Bağlantı tamam.";
+    setTimeout(() => $("ayarDetay").open = false, 800);
+    yenile();
+  } catch (e) { m.className = "mesaj hata"; m.textContent = "❌ " + e.message; }
+};
+
+// ---------------- Dosya seçme & yükleme ----------------
+$("birak").onclick = () => $("dosya").click();
+$("dosya").onchange = e => {
+  secilen = [...secilen, ...e.target.files];
+  $("secilenler").innerHTML = secilen.map(d =>
+    `<li><span class="ad">${kacis(d.name)}</span><span class="rozet sirada">${boyut(d.size)}</span></li>`).join("");
+  $("yukle").disabled = !secilen.length;
+};
+const boyut = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.ceil(b / 1024) + " KB";
+
+function guvenliAd(ad) {
+  const n = ad.lastIndexOf(".");
+  let kok = n > 0 ? ad.slice(0, n) : ad, uz = n > 0 ? ad.slice(n).toLowerCase() : "";
+  kok = kok.normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, "_").slice(0, 80) || "dosya";
+  if (uz === ".jpeg") uz = ".jpg";
+  return kok + ($("zorla").checked ? "_ocr" : "") + $("dil").value + uz;
+}
+const base64 = d => new Promise((ok, hata) => {
+  const fr = new FileReader();
+  fr.onload = () => ok(fr.result.split(",")[1]); fr.onerror = () => hata(fr.error);
+  fr.readAsDataURL(d);
+});
+
+$("yukle").onclick = async () => {
+  if (!oku("gh_token") || !repoAdi()) { $("ayarDetay").open = true; return; }
+  const btn = $("yukle"), m = $("yukleMesaj");
+  btn.disabled = true; m.className = "mesaj";
+  try {
+    if (!anaDal) anaDal = (await gh("")).default_branch;
+    for (let i = 0; i < secilen.length; i++) {
+      const d = secilen[i];
+      if (d.size > 60 * 1048576) throw new Error(`${d.name} 60 MB'tan büyük, parçalara bölüp yükle.`);
+      m.textContent = `Gönderiliyor ${i + 1}/${secilen.length}: ${d.name}…`;
+      const zaman = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+      const ad = `${zaman}_${guvenliAd(d.name)}`;
+      await gh(`/contents/gelen/${encodeURIComponent(ad)}`, {
+        method: "PUT",
+        body: JSON.stringify({ message: `Tarama: ${ad}`, content: await base64(d), branch: anaDal }),
+      });
+    }
+    m.textContent = "✅ Gönderildi. Sayfayı kapatabilirsin; bitince “Biten işler”de görünür.";
+    secilen = []; $("secilenler").innerHTML = ""; $("dosya").value = "";
+    setTimeout(yenile, 3000);
+  } catch (e) { m.className = "mesaj hata"; m.textContent = "❌ " + e.message; }
+  finally { btn.disabled = !secilen.length; }
+};
+
+// ---------------- İşler ----------------
+// Dosya adındaki zaman damgası ve ipuçlarını temizleyip okunur ad üretir
+function okunurAd(ad) {
+  const m = ad.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})_(.*)$/);
+  let govde = m ? m[6] : ad, tarih = "";
+  if (m) tarih = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]))
+      .toLocaleString("tr-TR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+  govde = govde.replace(/\.[^.]+$/, "").replace(/--(ara|tur|eng)|_ocr/g, "").replace(/_/g, " ").trim();
+  return { govde, tarih };
+}
+
+async function listele(klasor) {
+  try { return (await gh(`/contents/${klasor}`)).filter(f => f.type === "file" && f.name !== ".gitkeep"); }
+  catch { return []; }
+}
+
+async function yenile() {
+  clearTimeout(zamanlayici);
+  if (!oku("gh_token") || !repoAdi()) {
+    $("devam").innerHTML = $("biten").innerHTML = `<li class="bos">Önce ⚙️ Ayarlar'ı doldur.</li>`;
+    return;
+  }
+  const [gelen, cikti, calismalar] = await Promise.all([
+    listele("gelen"), listele("cikti"),
+    gh(`/actions/workflows/pdf-tara.yml/runs?per_page=3`).then(v => v.workflow_runs || []).catch(() => []),
+  ]);
+  const calisiyor = calismalar.some(r => r.status === "in_progress");
+  const sonHata = calismalar[0]?.conclusion === "failure";
+
+  // Devam edenler
+  $("devamSayi").textContent = gelen.length ? `(${gelen.length})` : "";
+  $("devam").innerHTML = gelen.length ? gelen.map(f => {
+    const { govde, tarih } = okunurAd(f.name);
+    const rozet = calisiyor ? `<span class="rozet taraniyor"><span class="donen"></span>Taranıyor</span>`
+               : sonHata ? `<span class="rozet hata">Hata oldu</span>` : `<span class="rozet sirada">Sırada</span>`;
+    return `<li><span class="ad">${kacis(govde)}<small>${tarih} · ${boyut(f.size)}</small></span>${rozet}</li>`;
+  }).join("") : `<li class="bos">Devam eden iş yok.</li>`;
+
+  // Bitenler (en yeni üstte)
+  const wordler = cikti.filter(f => f.name.endsWith(".docx")).sort((a, b) => b.name.localeCompare(a.name));
+  $("biten").innerHTML = wordler.length ? wordler.map(f => {
+    const { govde, tarih } = okunurAd(f.name);
+    return `<li><span class="ad">${kacis(govde)}<small>${tarih ? tarih + " · " : ""}${boyut(f.size)}</small></span>
+      <span class="butonlar">
+        <button class="kucuk" data-indir="${kacis(f.path)}" data-ad="${kacis(govde)}.docx">İndir</button>
+        <button class="kucuk sil" data-sil="${kacis(f.path)}" data-sha="${f.sha}" title="Listeden sil">🗑</button>
+      </span></li>`;
+  }).join("") : `<li class="bos">Henüz biten iş yok.</li>`;
+
+  // İş varsa 15 saniyede bir kendiliğinden yenile
+  if (gelen.length) zamanlayici = setTimeout(yenile, 15000);
+}
+
+$("biten").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.indir) {
+    b.disabled = true; b.textContent = "…";
+    try {
+      const blob = await gh(`/contents/${b.dataset.indir.split("/").map(encodeURIComponent).join("/")}`, {}, true);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = b.dataset.ad;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch (err) { alertsiz(err.message); }
+    b.disabled = false; b.textContent = "İndir";
+  } else if (b.dataset.sil) {
+    if (b.dataset.onay !== "1") { b.dataset.onay = "1"; b.textContent = "Emin misin?"; setTimeout(() => { b.dataset.onay = ""; b.textContent = "🗑"; }, 3000); return; }
+    b.disabled = true;
+    try {
+      const yol = b.dataset.sil;
+      await gh(`/contents/${yol.split("/").map(encodeURIComponent).join("/")}`, {
+        method: "DELETE", body: JSON.stringify({ message: `Silindi: ${yol}`, sha: b.dataset.sha }) });
+      // aynı adlı .txt'yi de temizle
+      const txt = yol.replace(/\.docx$/, ".txt");
+      try {
+        const t = await gh(`/contents/${txt.split("/").map(encodeURIComponent).join("/")}`);
+        await gh(`/contents/${txt.split("/").map(encodeURIComponent).join("/")}`, {
+          method: "DELETE", body: JSON.stringify({ message: `Silindi: ${txt}`, sha: t.sha }) });
+      } catch {}
+      yenile();
+    } catch (err) { alertsiz(err.message); b.disabled = false; }
+  }
+};
+function alertsiz(m) { $("yukleMesaj").className = "mesaj hata"; $("yukleMesaj").textContent = "❌ " + m; }
+
+$("yenile").onclick = yenile;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) yenile(); });
+yenile();
+</script>
+</body>
+</html>
