@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Araçları</title>
+  <meta name="description" content="Tarayıcıda çalışan ücretsiz PDF araçları: birleştir, sayfa ayır, döndür, resimden PDF yap.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>📄 PDF Araçları</h1>
+    <p>Dosyalarınız hiçbir sunucuya yüklenmez, tüm işlemler cihazınızda yapılır.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="merge">Birleştir</button>
+    <button class="tab" data-tab="extract">Sayfa Ayır</button>
+    <button class="tab" data-tab="rotate">Döndür</button>
+    <button class="tab" data-tab="images">Resim → PDF</button>
+  </nav>
+
+  <main>
+    <!-- Birleştir -->
+    <section id="merge" class="panel active">
+      <h2>PDF Birleştir</h2>
+      <p>Birden fazla PDF seçin, sırasını ayarlayın ve tek dosya yapın.</p>
+      <input type="file" id="mergeInput" accept="application/pdf" multiple>
+      <ul id="mergeList" class="file-list"></ul>
+      <button class="primary" id="mergeBtn">Birleştir ve İndir</button>
+    </section>
+
+    <!-- Sayfa Ayır -->
+    <section id="extract" class="panel">
+      <h2>Sayfa Ayır</h2>
+      <p>Bir PDF'ten istediğiniz sayfaları yeni bir dosyaya alın.</p>
+      <input type="file" id="extractInput" accept="application/pdf">
+      <p class="info" id="extractInfo"></p>
+      <label>Sayfalar (örn: <code>1-3, 5, 8-10</code>)
+        <input type="text" id="extractRange" placeholder="1-3, 5">
+      </label>
+      <button class="primary" id="extractBtn">Ayır ve İndir</button>
+    </section>
+
+    <!-- Döndür -->
+    <section id="rotate" class="panel">
+      <h2>Sayfa Döndür</h2>
+      <p>Sayfaları 90°, 180° veya 270° döndürün.</p>
+      <input type="file" id="rotateInput" accept="application/pdf">
+      <p class="info" id="rotateInfo"></p>
+      <label>Açı
+        <select id="rotateAngle">
+          <option value="90">90° sağa</option>
+          <option value="180">180°</option>
+          <option value="270">90° sola</option>
+        </select>
+      </label>
+      <label>Sayfalar (boş bırakılırsa hepsi)
+        <input type="text" id="rotateRange" placeholder="Tümü">
+      </label>
+      <button class="primary" id="rotateBtn">Döndür ve İndir</button>
+    </section>
+
+    <!-- Resim → PDF -->
+    <section id="images" class="panel">
+      <h2>Resimden PDF</h2>
+      <p>JPG veya PNG resimleri A4 sayfalara yerleştirip tek PDF yapın.</p>
+      <input type="file" id="imagesInput" accept="image/jpeg,image/png" multiple>
+      <ul id="imagesList" class="file-list"></ul>
+      <button class="primary" id="imagesBtn">PDF Yap ve İndir</button>
+    </section>
+
+    <p id="status" role="status"></p>
+  </main>
+
+  <footer>
+    <p>Açık kaynak · <a href="https://github.com/pdf-lib/pdf-lib" target="_blank" rel="noopener">pdf-lib</a> ile yapıldı</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
