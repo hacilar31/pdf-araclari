@@ -1,0 +1,9 @@
+.DS_Store
+DerivedData/
+xcuserdata/
+*.apk
+*.jks
+*.keystore
+.env
+local.properties
+build/
